@@ -66,7 +66,7 @@ namespace Ui
 
             if (!HasMicrophone)
             {
-                ScreenToast.Show("Nenhum microfone encontrado.", ToastKind.Warning);
+                Debug.Log("Mic test: no microphone found.");
             }
 
             _monitor = MicMonitor.Create(() => _microphone.Clip, () => _microphone.Position);

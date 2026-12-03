@@ -38,7 +38,20 @@ namespace Objects.PickupItems
 
             // Asked on the interacting player's own machine, where the selected slot is known.
             return !interactor.TryGetComponent(out PlayerInventory playerInventory)
-                   || TotemAllowsTaking(playerInventory, playerInventory.CurrentSelectedSlot, out _);
+                   || (HasRoomOrSwap(playerInventory, playerInventory.CurrentSelectedSlot)
+                       && TotemAllowsTaking(playerInventory, playerInventory.CurrentSelectedSlot, out _));
+        }
+
+        /// <summary>
+        /// With a full inventory the item is only taken in trade for a different one in the hand. An empty
+        /// hand (or the same item in it) used to say yes here while the server quietly took nothing.
+        /// </summary>
+        private bool HasRoomOrSwap(PlayerInventory playerInventory, int selectedSlot)
+        {
+            if (playerInventory.HasInventorySpace()) return true;
+
+            int heldItemId = playerInventory.GetItemInSlot(selectedSlot - 1);
+            return heldItemId != -1 && heldItemId != itemData.itemId;
         }
 
         public string GetBlockedReason(GameObject interactor)
@@ -55,6 +68,11 @@ namespace Objects.PickupItems
                 && !TotemAllowsTaking(playerInventory, playerInventory.CurrentSelectedSlot, out _))
             {
                 return InteractionBlockText.FullInventoryOnTotem;
+            }
+
+            if (playerInventory != null && !HasRoomOrSwap(playerInventory, playerInventory.CurrentSelectedSlot))
+            {
+                return InteractionBlockText.FullInventory;
             }
 
             return null;

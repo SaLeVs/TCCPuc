@@ -17,6 +17,7 @@ namespace Interfaces
 
         public const string SlotTaken = "Já tem uma caixa aqui";
         public const string FullInventoryOnTotem = "Inventário cheio\nSegure outra caixa pra trocar";
+        public const string FullInventory = "Inventário cheio\nSegure outro item pra trocar";
 
         public const string LightsAreOn = "A luz não caiu\nO quadro religa depois do apagão";
 

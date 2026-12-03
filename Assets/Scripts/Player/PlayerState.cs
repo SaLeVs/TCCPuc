@@ -164,6 +164,22 @@ namespace Player
             {
                 playerColliders.enabled = false;
             }
+
+            // With its colliders off the body had no floor left and gravity took it (and the camera
+            // parked on it) out of the world before the Win scene loaded. It stays where it escaped.
+            // Frozen rather than kinematic: movement still writes its velocity, which a kinematic
+            // body warns about every physics step.
+            if (TryGetComponent(out Rigidbody body))
+            {
+                body.useGravity = false;
+                body.constraints = RigidbodyConstraints.FreezeAll;
+
+                if (!body.isKinematic)
+                {
+                    body.linearVelocity = Vector3.zero;
+                    body.angularVelocity = Vector3.zero;
+                }
+            }
         }
         
         [Rpc(SendTo.ClientsAndHost)]

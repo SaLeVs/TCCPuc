@@ -60,6 +60,8 @@ namespace Missions.Puzzles
                 return;
             }
 
+            StepSucceeded();
+
             generator.GenerateNewSlot();
         }
 

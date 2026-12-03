@@ -269,7 +269,8 @@ namespace Network
                 {
                     _reportedNoServices = true;
                     LanDiagnosticsLog.Note("VOZ: sem login nos serviços da Unity nesta rede; partida sem chat de voz.");
-                    ScreenToast.Show("Chat de voz indisponível: esta rede bloqueia os serviços da Unity.", ToastKind.Warning);
+                    // No popup: voice failing is a system matter, not something the player acts on.
+                    Debug.Log("Voice: Unity services unavailable on this network; match without voice chat.");
                 }
 
                 return;
@@ -336,7 +337,7 @@ namespace Network
 
                 if (_failedAttempts >= WarnAfterFailures)
                 {
-                    ScreenToast.Show("Chat de voz reconectado.", ToastKind.Info);
+                    Debug.Log("Voice: reconnected.");
                 }
 
                 _failedAttempts = 0;
@@ -357,7 +358,7 @@ namespace Network
 
                 if (_failedAttempts == WarnAfterFailures)
                 {
-                    ScreenToast.Show("Sem conexão com o chat de voz. Tentando reconectar...", ToastKind.Warning);
+                    Debug.Log("Voice: no connection to the voice chat; still retrying.");
                 }
             }
             finally

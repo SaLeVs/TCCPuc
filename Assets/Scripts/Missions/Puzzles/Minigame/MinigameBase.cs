@@ -13,6 +13,8 @@ namespace Missions.Puzzles
         public event Action OnSucceeded;
         public event Action OnFailed;
         public event Action OnCancelled;
+        // Acertou uma etapa, mas ainda falta (o último acerto é o Succeed).
+        public event Action OnStepSucceeded;
 
 
         public abstract void Begin();
@@ -27,6 +29,8 @@ namespace Missions.Puzzles
         protected void Succeed() => OnSucceeded?.Invoke();
 
         protected void Fail() => OnFailed?.Invoke();
+
+        protected void StepSucceeded() => OnStepSucceeded?.Invoke();
 
     }
 }

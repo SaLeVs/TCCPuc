@@ -18,6 +18,9 @@ namespace Missions.Puzzles
         [Tooltip("O som do erro na estação, ouvido por todos por perto.")]
         [SerializeField] private SoundDefinitionSO failSound;
 
+        [Tooltip("Opcional: som de acerto de cada etapa (menos a última, que já toca o Solved Sound), ouvido por todos por perto.")]
+        [SerializeField] private SoundDefinitionSO stepSucceededSound;
+
 
         // A própria estação é o puzzle: não há peças para spawnar.
         protected override void SpawnPuzzle() { }
@@ -54,7 +57,17 @@ namespace Missions.Puzzles
                 return false;
             }
 
-            return host.Open(minigamePrefab, () => NotifyMinigameSucceededRpc(), () => NotifyMinigameFailedRpc());
+            return host.Open(minigamePrefab, () => NotifyMinigameSucceededRpc(), () => NotifyMinigameFailedRpc(),
+                () => NotifyMinigameStepSucceededRpc());
+        }
+
+        [Rpc(SendTo.Server)]
+        private void NotifyMinigameStepSucceededRpc(RpcParams rpcParams = default)
+        {
+            if (IsComplete) return;
+            if (OwnershipSelector == null || !OwnershipSelector.IsMissionOwner(rpcParams.Receive.SenderClientId)) return;
+
+            WorldSound.Play(stepSucceededSound, transform.position, NetworkObject);
         }
 
         [Rpc(SendTo.Server)]

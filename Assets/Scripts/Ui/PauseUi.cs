@@ -58,9 +58,19 @@ namespace Ui
             GoToMainMenu();
         }
 
-        public void ReturnToMainMenu()
+        public async void ReturnToMainMenu()
         {
             if (_isReturningToMenu) return;
+
+            // The player's own choice: the scene goes black before the session is closed (closing it
+            // takes the players and their cameras away). A dropped session still leaves at once.
+            _isReturningToMenu = true;
+            pausePanel.SetActive(false);
+            await Systems.SceneFadeOut.FadeOutAsync();
+
+            // The session dropped during the fade and already took us to the menu.
+            if (this == null) return;
+
             GoToMainMenu();
         }
 

@@ -111,10 +111,9 @@ namespace Network
             LastMessage = message;
             Debug.LogWarning($"ConnectionFeedback: {message}");
 
-            if (Presenter == null || !Presenter(message))
-            {
-                ScreenToast.Show(message, ToastKind.Warning);
-            }
+            // Only a screen that asked for it (the menu's Online/LAN notices, answering the player's own
+            // try) shows the message. Anywhere else it stays in the log: no technical popup in a build.
+            Presenter?.Invoke(message);
 
             OnMessage?.Invoke(message);
         }

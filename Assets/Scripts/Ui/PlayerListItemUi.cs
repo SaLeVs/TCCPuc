@@ -85,7 +85,8 @@ namespace UI
         public void Refresh(string displayName, string playerId, bool hasVoice, int savedVolume, bool savedMuted,
             string status = null)
         {
-            string text = hasVoice ? displayName : $"{displayName} <color=#9a9a9a>(sem voz)</color>";
+            // No "(sem voz)" tag: whether Vivox reached someone is a system matter, not shown to players.
+            string text = displayName;
             if (!string.IsNullOrEmpty(status)) text += $" {status}";
 
             nameText.text = text;

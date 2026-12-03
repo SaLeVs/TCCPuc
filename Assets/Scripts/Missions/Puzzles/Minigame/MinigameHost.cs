@@ -26,6 +26,7 @@ namespace Missions.Puzzles
         private MinigameBase _current;
         private Action _onSucceeded;
         private Action _onFailed;
+        private Action _onStepSucceeded;
 
 
         private void Awake()
@@ -49,7 +50,7 @@ namespace Missions.Puzzles
             if (_playerCamera != null) _playerCamera.AddEscapeHandler(TryCancelWithEscape);
         }
 
-        public bool Open(MinigameBase minigamePrefab, Action onSucceeded, Action onFailed = null)
+        public bool Open(MinigameBase minigamePrefab, Action onSucceeded, Action onFailed = null, Action onStepSucceeded = null)
         {
             if (IsOpen || minigamePrefab == null || _playerState == null) return false;
             if (_playerState.IsDead) return false;
@@ -57,12 +58,14 @@ namespace Missions.Puzzles
 
             _onSucceeded = onSucceeded;
             _onFailed = onFailed;
+            _onStepSucceeded = onStepSucceeded;
 
             _current = Instantiate(minigamePrefab, container);
             _current.gameObject.SetActive(true);
 
             _current.OnSucceeded += Minigame_OnSucceeded;
             _current.OnFailed += Minigame_OnFailed;
+            _current.OnStepSucceeded += Minigame_OnStepSucceeded;
             _current.OnCancelled += Close;
 
             _playerState.SetInputLocked(InputLockReason.Minigame, true);
@@ -84,6 +87,7 @@ namespace Missions.Puzzles
 
             _current.OnSucceeded -= Minigame_OnSucceeded;
             _current.OnFailed -= Minigame_OnFailed;
+            _current.OnStepSucceeded -= Minigame_OnStepSucceeded;
             _current.OnCancelled -= Close;
 
             _current.Stop();
@@ -92,6 +96,7 @@ namespace Missions.Puzzles
             _current = null;
             _onSucceeded = null;
             _onFailed = null;
+            _onStepSucceeded = null;
 
             if (_playerState != null)
             {
@@ -126,6 +131,8 @@ namespace Missions.Puzzles
         }
 
         private void Minigame_OnFailed() => _onFailed?.Invoke();
+
+        private void Minigame_OnStepSucceeded() => _onStepSucceeded?.Invoke();
 
         private void PlayerState_OnPlayerDead(bool isDead)
         {

@@ -14,6 +14,9 @@ namespace Systems
         public float FadeDuration => timeToFade;
         private Coroutine _currentFade;
 
+        /// <summary>True from the start of a fade out until a fade in replaces it: the screen is going (or is) black.</summary>
+        public bool IsFadingOut { get; private set; }
+
         
         private void Start()
         {
@@ -27,6 +30,13 @@ namespace Systems
         {
             StartFade(FadeIn());
         }
+
+        /// <summary>Fade out run by this component itself (it can be switched off after its fade in). Duration below zero = timeToFade.</summary>
+        public void PlayFadeOut(float duration = -1f)
+        {
+            fade.gameObject.SetActive(true);
+            StartFade(FadeOut(duration));
+        }
         
 
         private void StartFade(IEnumerator routine)
@@ -39,19 +49,27 @@ namespace Systems
             _currentFade = StartCoroutine(routine);
         }
 
-        public IEnumerator FadeOut()
+        public IEnumerator FadeOut(float duration = -1f)
         {
+            // Leaving the scene: clicks stop here, so nothing is pressed twice on the way out.
+            IsFadingOut = true;
+            fade.blocksRaycasts = true;
+
+            // From what is on screen: a fade in still running would otherwise flash back to clear.
+            float from = fade.alpha;
+            float length = duration > 0f ? duration : timeToFade;
+
             fade.gameObject.SetActive(true);
 
             float timer = 0f;
 
-            fade.alpha = 0f;
+            fade.alpha = from;
 
-            while (timer < timeToFade)
+            while (timer < length)
             {
                 timer += Time.deltaTime;
 
-                fade.alpha = Mathf.Lerp(0f, 1f, timer / timeToFade);
+                fade.alpha = Mathf.Lerp(from, 1f, timer / length);
 
                 yield return null;
             }
@@ -63,6 +81,10 @@ namespace Systems
 
         private IEnumerator FadeIn()
         {
+            // Entering: the scene can be used while it clears.
+            IsFadingOut = false;
+            fade.blocksRaycasts = false;
+
             fade.gameObject.SetActive(true);
 
             float timer = 0f;

@@ -69,6 +69,8 @@ namespace Network
                 return null;
             }
 
+            // The menu goes black first, like every scene with a FadeScreen; the Lobby fades back in.
+            await SceneFadeOut.FadeOutAsync();
             Loader.LoadNetwork(Loader.Scene.Lobby);
 
             return _joinCode;
@@ -98,6 +100,8 @@ namespace Network
                 return false;
             }
 
+            // The menu goes black first, like every scene with a FadeScreen; the Lobby fades back in.
+            await SceneFadeOut.FadeOutAsync();
             Loader.LoadNetwork(Loader.Scene.Lobby);
             return true;
         }
